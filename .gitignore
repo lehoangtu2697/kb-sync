@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Environment
+.env
+
+# Scraped articles
+data/articles/*
+!data/articles/.gitkeep
+
+# Runtime logs
+logs/*
+!logs/scrape/
+!logs/unanswered.log
+
+# Runtime storage
+storage/state.json
