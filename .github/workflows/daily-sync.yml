@@ -17,20 +17,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Restore sync state
-        uses: actions/cache@v4
-        with:
-          path: storage/state.json
-          key: kb-sync-state-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            kb-sync-state-
-
-      - name: Create runtime directories
-        run: |
-          mkdir -p storage
-          mkdir -p logs/scrape
-          mkdir -p data/articles
-
       - name: Build Docker image
         run: docker build -t kb-sync:latest .
 
@@ -39,15 +25,4 @@ jobs:
           docker run --rm \
             -e AI_API_KEY="${{ secrets.AI_API_KEY }}" \
             -e AI_STORE_ID="${{ secrets.AI_STORE_ID }}" \
-            -v "${{ github.workspace }}/storage:/app/storage" \
-            -v "${{ github.workspace }}/logs:/app/logs" \
             kb-sync:latest
-
-      - name: Upload logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: daily-sync-logs-${{ github.run_number }}
-          path: logs/scrape/
-          if-no-files-found: warn
-          retention-days: 15

@@ -53,8 +53,6 @@ def fetch_articles() -> list:
 
         documents = list(pager)
 
-        print(f"Fetched {len(documents)} Gemini documents.")
-
         return documents
 
     finally:
