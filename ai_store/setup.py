@@ -1,5 +1,5 @@
 
-from vector_store.client import create_file_search_store
+from ai_store.client import create_file_search_store
 
 
 if __name__ == "__main__":

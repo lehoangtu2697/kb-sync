@@ -1,50 +1,38 @@
 
 import sys
-from datetime import datetime, timezone
 
-from scraper.exporter import scrape_articles
-from scraper.logger import get_scrape_logger
-from scraper.validator import validate_articles
-from vector_store.uploader import sync_all_articles
+from scraper.client import fetch_articles as fetch_zendesk_articles
+from ai_store.client import fetch_articles as fetch_gemini_articles
+from ai_store.uploader import sync_all_articles
 
 
 def main() -> int:
     """Run the daily knowledge base synchronization job."""
 
-    logger = get_scrape_logger()
-
-    started_at = datetime.now(timezone.utc)
-
-    logger.info("=" * 60)
-    logger.info("KB-SYNC: DAILY JOB STARTED")
-    logger.info(f"Started at: {started_at.isoformat()}")
-
     try:
-        # Step 1: Scrape website and export Markdown.
-        logger.info("Step 1/3: Scraping articles...")
-        scrape_articles()
+        # Step 1: Fetch all Zendesk articles.
+        print("Step 1/3: Fetching Zendesk articles...")
+        zendesk_articles = fetch_zendesk_articles()
+        print(f"Fetched {len(zendesk_articles)} Zendesk articles.")
 
-        # Step 2: Validate exported Markdown files.
-        logger.info("Step 2/3: Validating articles...")
-        validate_articles()
+        # Step 2: Fetch all Gemini documents.
+        print("Step 2/3: Fetching Gemini documents...")
+        gemini_documents = fetch_gemini_articles()
+        print(f"Fetched {len(gemini_documents)} Gemini documents.")
 
-        # Step 3: Upload new and updated articles to Gemini.
-        logger.info("Step 3/3: Synchronizing Gemini File Search...")
-        sync_counts = sync_all_articles()
+        # Step 3: Synchronize articles with Gemini.
+        print("Step 3/3: Synchronizing articles...")
+        sync_counts = sync_all_articles(
+            zendesk_articles=zendesk_articles,
+            gemini_documents=gemini_documents,
+        )
 
-        finished_at = datetime.now(timezone.utc)
-        duration = finished_at - started_at
-
-        logger.info(f"Finished at: {finished_at.isoformat()}")
-        logger.info(f"Duration: {duration}")
-        logger.info(f"Upload summary: {sync_counts}")
-        logger.info("KB-SYNC: DAILY JOB COMPLETED SUCCESSFULLY")
-        logger.info("=" * 60)
+        print(f"Sync completed: {sync_counts}")
 
         return 0
 
-    except Exception:
-        logger.exception("KB-SYNC: DAILY JOB FAILED")
+    except Exception as error:
+        print(f"Sync failed: {error}")
         return 1
 
 

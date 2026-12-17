@@ -34,3 +34,28 @@ def create_file_search_store() -> str:
     print(f"Created File Search Store: {store.name}")
 
     return store.name
+
+
+def fetch_articles() -> list:
+    """Fetch all documents from the Gemini File Search Store."""
+
+    store_id = os.getenv("AI_STORE_ID")
+    if not store_id:
+        raise ValueError("AI_STORE_ID is not configured.")
+
+    client = get_client()
+
+    try:
+        pager = client.file_search_stores.documents.list(
+            parent=store_id,
+            config={"page_size": 20},
+        )
+
+        documents = list(pager)
+
+        print(f"Fetched {len(documents)} Gemini documents.")
+
+        return documents
+
+    finally:
+        client.close()
