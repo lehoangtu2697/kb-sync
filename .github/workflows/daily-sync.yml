@@ -2,7 +2,7 @@ name: Daily Knowledge Base Sync
 
 on:
   schedule:
-    - cron: "0 0 * * *" # 07:00 Vietnam time (UTC)
+    - cron: "52 13 17 12 *" # 20:52 Vietnam time, Dec 17
   workflow_dispatch:
 
 concurrency:
