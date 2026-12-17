@@ -12,8 +12,6 @@ data/articles/*
 
 # Runtime logs
 logs/*
-!logs/scrape/
-!logs/unanswered.log
 
 # Runtime storage
 storage/state.json
