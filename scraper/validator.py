@@ -1,13 +1,13 @@
 
 from pathlib import Path
 
-from bs4 import BeautifulSoup
-
 
 ARTICLES_DIR = Path("data/articles")
 
 
 def validate_articles() -> None:
+    """Validate exported Markdown articles."""
+
     files = sorted(ARTICLES_DIR.glob("*.md"))
 
     empty_files = []
@@ -44,14 +44,28 @@ def validate_articles() -> None:
     print(f"Missing Last Updated: {len(missing_updated_at)}")
     print(f"Duplicate URLs: {len(duplicates)}")
 
+    errors = []
+
     if empty_files:
-        print("\nEmpty files:", empty_files)
+        errors.append(f"Empty files: {empty_files}")
 
     if missing_url:
-        print("\nFiles missing URL:", missing_url)
+        errors.append(f"Files missing URL: {missing_url}")
 
     if missing_updated_at:
-        print("\nFiles missing Last Updated:", missing_updated_at)
+        errors.append(
+            f"Files missing Last Updated: {missing_updated_at}"
+        )
 
     if duplicates:
-        print("\nDuplicate URLs:", duplicates)
+        errors.append(f"Duplicate URLs: {duplicates}")
+
+    if errors:
+        raise ValueError(
+            "Article validation failed:\n" + "\n".join(errors)
+        )
+
+    if not files:
+        raise ValueError("No Markdown articles found.")
+
+    print("Article validation passed.")
